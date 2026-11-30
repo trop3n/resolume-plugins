@@ -19,6 +19,7 @@ members = [
     "plugins/halftone",
     "plugins/mosaic-tiles",
     "plugins/night-vision",
+    "plugins/phosphor",
     "plugins/pixel-sort",
     "plugins/posterize",
     "plugins/retro-lcd",

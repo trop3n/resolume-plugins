@@ -35,6 +35,7 @@ Intel).
 | [Data Prism](plugins/data-prism/) | Effect | FUI-style HUD overlay (brackets, lock frame, measure arcs, labels, circle chain, anchors) around a box you place on screen |
 | [Bar Mosaic](plugins/bar-mosaic/) | Effect | Rows of lit bars whose edges bend with the image, stretching into streaks |
 | [Spectral Prism](plugins/spectral-prism/) | Effect | Prism dispersion blur: streaks the image into a rainbow along a radial, linear, swirl or brightness-map field |
+| [Phosphor](plugins/phosphor/) | Effect | Brightness on one hot colour that burns to white, with big soft halos, grain and dust |
 
 ## Install
 
