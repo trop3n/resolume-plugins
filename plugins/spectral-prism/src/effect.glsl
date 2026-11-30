@@ -75,28 +75,65 @@ void main() {
     }
 
     int n = int(clamp(Samples, 8.0, float(MAX_SAMPLES)));
+    float dt = 1.0 / float(n);
+
+    // Sample i sits at t = (i + 0.5) / n and offset s = t - 0.5 (spread both ways so the
+    // image stays registered). Both the sample position and the wavelength color move
+    // by the same amount each step, so instead of recomputing sin/cos per sample, the
+    // loop starts at sample 0 and steps with one small affine map and one rotation.
+    // (Speed: per-sample math, not texture reads, was the cost on Apple GPUs.)
+    float s0 = 0.5 * dt - 0.5;
+    vec2 sp;        // sample position, frame-height space around Center
+    mat2 stepM;     // sp(i + 1) = stepM * sp(i) + stepD
+    vec2 stepD;
+    if (Field == 2) {
+        // Swirl: rotate p around Center by angle * s.
+        float ang = clamp(len / max(r, 1e-3), 0.0, 3.14159);
+        sp = rotate2(p, ang * s0);
+        float a = ang * dt;
+        stepM = mat2(cos(a), sin(a), -sin(a), cos(a));
+        stepD = vec2(0.0);
+    } else {
+        // Radial, Linear, Map: a straight streak through p.
+        vec2 streak = Field == 0 ? -dir * min(len, 1.8 * r) : dir * len;
+        sp = p + streak * s0;
+        stepM = mat2(1.0);
+        stepD = streak * dt;
+    }
+
+    // spectrum(t) without Bands is 0.5 + 0.5 * cos(theta) per channel, with theta linear
+    // in i: keep (cos, sin) per channel and rotate by one step each sample.
+    bool banded = Bands >= 1.0;
+    vec3 theta0 = TAU * ((0.5 * dt) * 0.8 + Hue / 360.0 - vec3(0.0, 1.0 / 3.0, 2.0 / 3.0));
+    vec3 wc = cos(theta0);
+    vec3 ws = sin(theta0);
+    float dTheta = TAU * 0.8 * dt;
+    float cd = cos(dTheta);
+    float sd = sin(dTheta);
+
     vec3 acc = vec3(0.0);
     vec3 wsum = vec3(0.0);
     float alpha = 0.0;
     for (int i = 0; i < MAX_SAMPLES; i++) {
         if (i >= n) break;
-        float t = (float(i) + 0.5) / float(n);
-        float s = t - 0.5;   // spread both ways so the image stays registered
-        vec2 sp;
-        if (Field == 0) {
-            sp = p - dir * min(len, 1.8 * r) * s;
-        } else if (Field == 2) {
-            sp = rotate2(p, clamp(len / max(r, 1e-3), 0.0, 3.14159) * s);
-        } else {
-            sp = p + dir * len * s;
-        }
         vec2 suv = clamp(Center + sp * toUV, 0.0, 1.0);
         vec4 c = IMG_INPUT(suv);
         vec3 src = mix(vec3(spLuma(c.rgb)), c.rgb, SourceColor);
-        vec3 w = spectrum(t);
+        vec3 w;
+        if (banded) {
+            w = spectrum((float(i) + 0.5) * dt);
+        } else {
+            w = 0.5 + 0.5 * wc;
+            if (Purity != 1.0) w = pow(max(w, vec3(1e-6)), vec3(Purity));
+        }
         acc += src * w;
         wsum += w;
         alpha += c.a;
+
+        sp = stepM * sp + stepD;
+        vec3 nc = wc * cd - ws * sd;
+        ws = ws * cd + wc * sd;
+        wc = nc;
     }
     vec4 col = vec4(acc / max(wsum, vec3(1e-4)), alpha / float(n));
 

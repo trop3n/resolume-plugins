@@ -2,7 +2,7 @@
 //! each row or column, inside a brightness mask, on the GPU.
 //!
 //! Passes: `mask.glsl` marks sortable pixels, `sort.glsl` runs `Iterations`
-//! odd-even transposition steps (four per draw), `output.glsl` mixes with
+//! odd-even transposition steps (two per draw), `output.glsl` mixes with
 //! the original.
 
 use ffgl_fx::{Cache, EffectDef, Param, Pass};
@@ -21,7 +21,7 @@ pub static EFFECT: EffectDef = EffectDef {
     params: &[
         Param::option("Direction", "direction", "Sort", &["Down", "Up", "Right", "Left"], 0),
         Param::option("Sort By", "sortBy", "Sort", &["Brightness", "Hue", "Saturation"], 0),
-        // Cost is linear in this: about 0.07 ms per step at 1080p on an RTX 3060 Ti.
+        // Cost is linear in this: about 0.11 ms per step at 1080p on an Apple M1 Max.
         Param::int("Iterations", "iterations", "Sort", 0, 1024, 128),
         Param::float("Low", "lowThreshold", "Mask", 0.0, 1.0, 0.25),
         Param::float("High", "highThreshold", "Mask", 0.0, 1.0, 1.0),
@@ -30,8 +30,8 @@ pub static EFFECT: EffectDef = EffectDef {
         Param::bool("Show Mask", "showMask", "Mask", false),
         Param::float("Mix", "mixAmount", "Output", 0.0, 1.0, 1.0),
     ],
-    // sort.glsl does STEPS = 4 sort steps per run.
-    passes: &[Pass::new(MASK), Pass::repeated_by(SORT, "iterations", 4), Pass::new(OUTPUT)],
+    // sort.glsl does STEPS = 2 sort steps per run.
+    passes: &[Pass::new(MASK), Pass::repeated_by(SORT, "iterations", 2), Pass::new(OUTPUT)],
     cache: Cache::new(),
 };
 
