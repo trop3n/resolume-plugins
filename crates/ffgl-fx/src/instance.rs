@@ -3,7 +3,8 @@
 //! Every pass draws a full-screen triangle. Passes before the last render
 //! into a pair of RGBA16F textures that ping-pong, so each pass (and each
 //! iteration of a repeated pass) reads what the previous one wrote through
-//! `passIn`. The last pass renders into the host's framebuffer.
+//! `passIn`. Half-size passes (`Pass::half_res`) ping-pong in their own
+//! half-size pair. The last pass renders into the host's framebuffer.
 
 use std::ffi::CString;
 use std::num::NonZeroU32;
@@ -136,7 +137,8 @@ struct GlState {
     gl: glow::Context,
     vao: glow::VertexArray,
     programs: Vec<Program>,
-    /// Ping-pong pair (0, 1), then a front/back pair per persistent buffer.
+    /// Ping-pong pair (0, 1), then a front/back pair per persistent buffer,
+    /// then (if any pass is half size) a half-size ping-pong pair.
     targets: Vec<Target>,
     target_size: (u32, u32),
     /// Which of its two targets holds each buffer's latest contents.
@@ -262,7 +264,8 @@ impl Instance {
         let (w, h) = (vp.width.max(1), vp.height.max(1));
         let buffers = def.buffers();
         let units = buffer_unit(buffers.len());
-        if def.passes.len() > 1 && !state.ensure_targets(w, h) {
+        let half = def.passes.iter().any(|p| p.downscale == 2);
+        if def.passes.len() > 1 && !state.ensure_targets(w, h, half) {
             crate::log("could not create intermediate render targets");
             reset_to_host_defaults(&state.gl, host_fbo, vp, units);
             return false;
@@ -280,7 +283,11 @@ impl Instance {
         state.gl.bind_texture(glow::TEXTURE_2D, input_tex);
 
         let last = def.passes.len() - 1;
-        let (mut read, mut write) = (1, 0);
+        // Index of the target the chain was last written to, read as passIn.
+        let mut read = 1;
+        let mut write = 0;
+        let half_pair = 2 + 2 * buffers.len();
+        let (hw, hh) = (w.div_ceil(2), h.div_ceil(2));
         for pi in 0..state.programs.len() {
             let gl = &state.gl;
             let prog = &state.programs[pi];
@@ -314,12 +321,22 @@ impl Instance {
                     gl.bind_framebuffer(glow::FRAMEBUFFER, host_fbo);
                     gl.viewport(vp.x as i32, vp.y as i32, vp.width as i32, vp.height as i32);
                 } else {
+                    let small = def.passes[pi].downscale == 2;
                     let target = match stores[pi] {
                         Some(bi) => state.buffer_target(bi, false),
-                        None => &state.targets[write],
+                        None => {
+                            // The pair of this pass's size; whichever one isn't being read.
+                            let pair = if small { half_pair } else { 0 };
+                            write = if read == pair { pair + 1 } else { pair };
+                            &state.targets[write]
+                        }
                     };
                     gl.bind_framebuffer(glow::FRAMEBUFFER, Some(target.fbo));
-                    gl.viewport(0, 0, w as i32, h as i32);
+                    if small {
+                        gl.viewport(0, 0, hw as i32, hh as i32);
+                    } else {
+                        gl.viewport(0, 0, w as i32, h as i32);
+                    }
                 }
                 gl.active_texture(glow::TEXTURE1);
                 gl.bind_texture(glow::TEXTURE_2D, state.targets.get(read).map(|t| t.texture));
@@ -332,7 +349,7 @@ impl Instance {
                 match stores[pi] {
                     // The back target now holds the newest contents.
                     Some(bi) => state.buffer_front[bi] ^= 1,
-                    None if pi != last => std::mem::swap(&mut read, &mut write),
+                    None if pi != last => read = write,
                     None => {}
                 }
             }
@@ -364,21 +381,23 @@ impl GlState {
     /// Make sure the ping-pong pair and every buffer's pair exist at
     /// `w`x`h`. Recreated targets start transparent black. Leaves FBO
     /// bindings changed.
-    unsafe fn ensure_targets(&mut self, w: u32, h: u32) -> bool {
-        let count = 2 + 2 * self.buffer_front.len();
+    unsafe fn ensure_targets(&mut self, w: u32, h: u32, half: bool) -> bool {
+        let full = 2 + 2 * self.buffer_front.len();
+        let count = full + if half { 2 } else { 0 };
         if self.targets.len() == count && self.target_size == (w, h) {
             return true;
         }
         self.delete_targets();
         self.buffer_front.iter_mut().for_each(|f| *f = 0);
         let gl = &self.gl;
-        for _ in 0..count {
+        for i in 0..count {
+            let (tw, th) = if i < full { (w, h) } else { (w.div_ceil(2), h.div_ceil(2)) };
             let (Ok(texture), Ok(fbo)) = (gl.create_texture(), gl.create_framebuffer()) else {
                 return false;
             };
             gl.bind_texture(glow::TEXTURE_2D, Some(texture));
             gl.tex_image_2d(
-                glow::TEXTURE_2D, 0, glow::RGBA16F as i32, w as i32, h as i32, 0,
+                glow::TEXTURE_2D, 0, glow::RGBA16F as i32, tw as i32, th as i32, 0,
                 glow::RGBA, glow::HALF_FLOAT, glow::PixelUnpackData::Slice(None),
             );
             gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MIN_FILTER, glow::LINEAR as i32);

@@ -49,8 +49,9 @@ pub static EFFECT: EffectDef = EffectDef {
     ],
     passes: &[
         Pass::new(SHADER).storing("flash"),
-        Pass::new(SHADER),
-        Pass::new(SHADER),
+        // The halo blur is wide and soft, so it runs at half size.
+        Pass::new(SHADER).half_res(),
+        Pass::new(SHADER).half_res(),
         Pass::new(SHADER),
     ],
     cache: Cache::new(),

@@ -57,25 +57,37 @@ pub struct Pass {
     /// last value written, which may be from the previous frame. Buffers
     /// start out transparent black and are cleared when the size changes.
     pub store: Option<&'static str>,
+    /// Render at this fraction of the output size (1 = full size, 2 = half
+    /// width and height). For wide blurs and glows: a quarter of the pixels
+    /// and texture reads for a result that looks the same. `uv` and
+    /// `RENDERSIZE` don't change, so the shader needs no edits, but this
+    /// pass and the one after it must read the chain with `IMG_PASS`, not
+    /// `FETCH_PASS` / `pixelCoord`. Not for the last pass or a stored pass.
+    pub downscale: u32,
 }
 
 impl Pass {
     pub const fn new(shader: &'static str) -> Self {
-        Self { shader, repeat: None, steps_per_run: 1, store: None }
+        Self { shader, repeat: None, steps_per_run: 1, store: None, downscale: 1 }
     }
 
     pub const fn repeated(shader: &'static str, ident: &'static str) -> Self {
-        Self { shader, repeat: Some(ident), steps_per_run: 1, store: None }
+        Self { shader, repeat: Some(ident), steps_per_run: 1, store: None, downscale: 1 }
     }
 
     /// Repeated pass where each run does `steps_per_run` steps.
     pub const fn repeated_by(shader: &'static str, ident: &'static str, steps_per_run: u32) -> Self {
-        Self { shader, repeat: Some(ident), steps_per_run, store: None }
+        Self { shader, repeat: Some(ident), steps_per_run, store: None, downscale: 1 }
     }
 
     /// Write this pass into the persistent buffer `name` (see [`Pass::store`]).
     pub const fn storing(self, name: &'static str) -> Self {
         Self { store: Some(name), ..self }
+    }
+
+    /// Render this pass at half width and height (see [`Pass::downscale`]).
+    pub const fn half_res(self) -> Self {
+        Self { downscale: 2, ..self }
     }
 }
 
@@ -221,6 +233,12 @@ impl EffectDef {
         for (i, pass) in self.passes.iter().enumerate() {
             if pass.steps_per_run == 0 {
                 errors.push(format!("pass {i}: steps_per_run must be at least 1"));
+            }
+            if !matches!(pass.downscale, 1 | 2) {
+                errors.push(format!("pass {i}: downscale must be 1 or 2"));
+            }
+            if pass.downscale != 1 && (i + 1 == self.passes.len() || pass.store.is_some()) {
+                errors.push(format!("pass {i}: the last pass and stored passes render at full size"));
             }
             if let Some(ident) = pass.repeat {
                 if !self.params.iter().any(|p| p.ident == ident && matches!(p.kind, Kind::Int { .. })) {

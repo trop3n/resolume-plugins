@@ -70,13 +70,11 @@ float putChar(vec2 p, inout vec2 o, float s, int c) {
     return q - 2.0 * floor(q * 0.5);
 }
 
+// Loop-free (these run per pixel for every character; loops here were most of the
+// effect's cost on Apple GPUs).
 float pow10(int n) {
-    float r = 1.0;
-    for (int i = 0; i < 8; i++) {
-        if (i >= n) break;
-        r *= 10.0;
-    }
-    return r;
+    return n <= 0 ? 1.0 : n == 1 ? 10.0 : n == 2 ? 100.0 : n == 3 ? 1000.0
+         : n == 4 ? 1e4 : n == 5 ? 1e5 : n == 6 ? 1e6 : n == 7 ? 1e7 : 1e8;
 }
 
 // Digit k (0 = ones) of a non-negative whole number x stored as a float.
@@ -86,11 +84,15 @@ int digitAt(float x, int k) {
 }
 
 int intDigits(float x) {
-    int n = 1;
-    for (int i = 1; i < 8; i++) {
-        if (x + 0.5 >= pow10(i)) n = i + 1;
-    }
-    return n;
+    float y = x + 0.5;
+    return 1 + int(y >= 10.0) + int(y >= 100.0) + int(y >= 1000.0) + int(y >= 1e4)
+             + int(y >= 1e5) + int(y >= 1e6) + int(y >= 1e7);
+}
+
+// True if p is inside the text row that starts at o: chars cells of font size s.
+// Text is only drawn there, so everything else skips the glyph work.
+bool inText(vec2 p, vec2 o, float s, float chars) {
+    return p.x >= o.x && p.x < o.x + chars * ADVANCE * s && p.y >= o.y && p.y < o.y + 5.0 * s;
 }
 
 // Characters needed to print v (>= 0) with this many decimals.
@@ -142,6 +144,7 @@ float layerLock(vec2 p, vec2 c, float r, float t, float s) {
     float cov = stroke(d);
 
     vec2 o = c + vec2(-a, a + r * 0.03);
+    if (!inText(p, o, s, 22.0)) return cov;
     float txt = putChar(p, o, s, 16) + putChar(p, o, s, 17) + putChar(p, o, s, 18) + putChar(p, o, s, 19);
     o.x += ADVANCE * s;
     txt += putChar(p, o, s, 20);
@@ -194,6 +197,7 @@ float layerArcs(vec2 p, vec2 c, vec2 hs, float r, float t, float s) {
     float px = floor(Width * RENDERSIZE.x + 0.5);
     float chars = 2.0 + numLength(px, 0) + 3.0;
     vec2 o = vec2(c.x - 0.5 * (chars * ADVANCE - 1.0) * s, y + th);
+    if (!inText(p, o, s, chars)) return cov;
     float txt = putChar(p, o, s, 15);
     o.x += ADVANCE * s;
     txt += putNum(p, o, s, px, 0);
@@ -223,6 +227,7 @@ float layerLabels(vec2 p, vec2 c, vec2 hs, float r, float seed, float s) {
         float chars = 3.0 + float(intDigits(float(i + 1))) + 2.0 + numLength(dist, 3);
         float w = (chars * ADVANCE - 1.0) * s;
         vec2 o = vec2(side > 0.0 ? end.x : end.x - w, end.y + r * 0.02);
+        if (!inText(p, o, s, chars)) continue;
         float txt = putChar(p, o, s, 13) + putChar(p, o, s, 14) + putChar(p, o, s, 10);
         txt += putNum(p, o, s, float(i + 1), 0);
         o.x += 2.0 * ADVANCE * s;

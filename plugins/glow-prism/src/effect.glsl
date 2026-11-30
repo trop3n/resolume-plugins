@@ -5,9 +5,9 @@
 // Pass 0: keep pixels above Threshold and blur them horizontally.
 // Pass 1: blur that vertically.
 // Pass 2: add the glow on top of the video.
-// Each pass reads the one before through passIn (IMG_PASS). Every pass runs
-// at full resolution, so the blur spreads TAPS samples over the radius
-// instead of working on a smaller buffer.
+// Each pass reads the one before through passIn (IMG_PASS). The two blur
+// passes run at half size (lib.rs): a quarter of the texture reads, which
+// was most of the cost on Apple GPUs, for a glow that looks the same.
 
 #define TAPS 16
 
