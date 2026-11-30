@@ -33,8 +33,9 @@ pub static EFFECT: EffectDef = EffectDef {
     ],
     passes: &[
         Pass::new(SHADER).storing("graded"),
-        Pass::new(SHADER),
-        Pass::new(SHADER),
+        // The glow blur is wide and soft, so it runs at half size.
+        Pass::new(SHADER).half_res(),
+        Pass::new(SHADER).half_res(),
         Pass::new(SHADER),
     ],
     cache: Cache::new(),

@@ -22,7 +22,12 @@ pub static EFFECT: EffectDef = EffectDef {
         Param::colour("Tint", "Tint", "Glow", [1.0, 1.0, 1.0]),
         Param::float("Mix", "Mix", "Glow", 0.0, 1.0, 1.0),
     ],
-    passes: &[Pass::new(SHADER), Pass::new(SHADER), Pass::new(SHADER)],
+    passes: &[
+        // The glow blur is wide and soft, so it runs at half size.
+        Pass::new(SHADER).half_res(),
+        Pass::new(SHADER).half_res(),
+        Pass::new(SHADER),
+    ],
     cache: Cache::new(),
 };
 
