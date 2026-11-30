@@ -1,0 +1,19 @@
+[package]
+name = "flash-light"
+description = "Flash Light: Subject blown out by a flash, with a soft halo, on a dim, cold background (FFGL effect for Resolume)"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+# Used by scripts/bundle-macos.sh and install.ps1 at the repo root.
+[package.metadata.resolume]
+# Installed file name: FlashLight.dll / FlashLight.bundle
+file-name = "FlashLight"
+
+[lib]
+name = "flash_light"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ffgl-fx = { path = "../../crates/ffgl-fx" }
