@@ -13,6 +13,7 @@ members = [
     "plugins/dither",
     "plugins/dot-matrix",
     "plugins/edge-detect",
+    "plugins/flash-light",
     "plugins/fluid-prism",
     "plugins/glass-prism",
     "plugins/glow-prism",
