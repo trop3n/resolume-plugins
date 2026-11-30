@@ -37,6 +37,7 @@ Intel).
 | [Spectral Prism](plugins/spectral-prism/) | Effect | Prism dispersion blur: streaks the image into a rainbow along a radial, linear, swirl or brightness-map field |
 | [Phosphor](plugins/phosphor/) | Effect | Brightness on one hot colour that burns to white, with big soft halos, grain and dust |
 | [Flash Light](plugins/flash-light/) | Effect | Subject blown out by a flash, with a soft halo, on a dim, cold background (zoom or swirl blur optional) |
+| [CRT](plugins/crt/) | Effect | Glowing phosphor cells (stripes, dots, dashes, glyphs or RGB triads) on a curved, scan-lined, tearing tube |
 
 ## Install
 

@@ -7,6 +7,7 @@ members = [
     "plugins/bar-mosaic",
     "plugins/blur-prism",
     "plugins/cctv",
+    "plugins/crt",
     "plugins/data-prism",
     "plugins/datamosh",
     "plugins/depth-map",
