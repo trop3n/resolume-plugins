@@ -26,6 +26,7 @@ members = [
     "plugins/risograph",
     "plugins/rusci-scope",
     "plugins/solarize",
+    "plugins/spectral-prism",
     "plugins/teletext",
     "plugins/thermal",
     "plugins/threshold",
