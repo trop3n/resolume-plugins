@@ -1,0 +1,19 @@
+[package]
+name = "monet"
+description = "Monet: repaints the clip in soft dabs of broken colour, with violet shadows and hazy light (FFGL effect for Resolume)"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+# Used by scripts/bundle-macos.sh and install.ps1 at the repo root.
+[package.metadata.resolume]
+# Installed file name: Monet.dll / Monet.bundle
+file-name = "Monet"
+
+[lib]
+name = "monet"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ffgl-fx = { path = "../../crates/ffgl-fx" }

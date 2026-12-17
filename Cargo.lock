@@ -991,6 +991,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "monet"
+version = "0.1.0"
+dependencies = [
+ "ffgl-fx",
+]
+
+[[package]]
 name = "mosaic-tiles"
 version = "0.1.0"
 dependencies = [
