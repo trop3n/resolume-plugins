@@ -64,20 +64,25 @@ pub struct Pass {
     /// pass and the one after it must read the chain with `IMG_PASS`, not
     /// `FETCH_PASS` / `pixelCoord`. Not for the last pass or a stored pass.
     pub downscale: u32,
+    /// Store this half-size pass as 32-bit floats instead of 16-bit, for
+    /// passes that write data rather than colour. Read it with `texelFetch`.
+    /// All of an effect's half-size passes share targets, so one pass asking
+    /// for this switches them all.
+    pub float32: bool,
 }
 
 impl Pass {
     pub const fn new(shader: &'static str) -> Self {
-        Self { shader, repeat: None, steps_per_run: 1, store: None, downscale: 1 }
+        Self { shader, repeat: None, steps_per_run: 1, store: None, downscale: 1, float32: false }
     }
 
     pub const fn repeated(shader: &'static str, ident: &'static str) -> Self {
-        Self { shader, repeat: Some(ident), steps_per_run: 1, store: None, downscale: 1 }
+        Self { shader, repeat: Some(ident), steps_per_run: 1, store: None, downscale: 1, float32: false }
     }
 
     /// Repeated pass where each run does `steps_per_run` steps.
     pub const fn repeated_by(shader: &'static str, ident: &'static str, steps_per_run: u32) -> Self {
-        Self { shader, repeat: Some(ident), steps_per_run, store: None, downscale: 1 }
+        Self { shader, repeat: Some(ident), steps_per_run, store: None, downscale: 1, float32: false }
     }
 
     /// Write this pass into the persistent buffer `name` (see [`Pass::store`]).
@@ -88,6 +93,12 @@ impl Pass {
     /// Render this pass at half width and height (see [`Pass::downscale`]).
     pub const fn half_res(self) -> Self {
         Self { downscale: 2, ..self }
+    }
+
+    /// Half-size pass that stores four 32-bit values per texel, e.g. one for
+    /// each pixel of a 2x2 block (see [`Pass::float32`]).
+    pub const fn packed_2x2(self) -> Self {
+        Self { downscale: 2, float32: true, ..self }
     }
 }
 
@@ -239,6 +250,9 @@ impl EffectDef {
             }
             if pass.downscale != 1 && (i + 1 == self.passes.len() || pass.store.is_some()) {
                 errors.push(format!("pass {i}: the last pass and stored passes render at full size"));
+            }
+            if pass.float32 && pass.downscale != 2 {
+                errors.push(format!("pass {i}: float32 is only for half-size passes"));
             }
             if let Some(ident) = pass.repeat {
                 if !self.params.iter().any(|p| p.ident == ident && matches!(p.kind, Kind::Int { .. })) {

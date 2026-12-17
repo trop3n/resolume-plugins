@@ -4,7 +4,7 @@
 //! into a pair of RGBA16F textures that ping-pong, so each pass (and each
 //! iteration of a repeated pass) reads what the previous one wrote through
 //! `passIn`. Half-size passes (`Pass::half_res`) ping-pong in their own
-//! half-size pair. The last pass renders into the host's framebuffer.
+//! half-size pair, which is RGBA32F for `Pass::packed_2x2`. The last pass renders into the host's framebuffer.
 
 use std::ffi::CString;
 use std::num::NonZeroU32;
@@ -265,7 +265,8 @@ impl Instance {
         let buffers = def.buffers();
         let units = buffer_unit(buffers.len());
         let half = def.passes.iter().any(|p| p.downscale == 2);
-        if def.passes.len() > 1 && !state.ensure_targets(w, h, half) {
+        let half_float32 = def.passes.iter().any(|p| p.float32);
+        if def.passes.len() > 1 && !state.ensure_targets(w, h, half, half_float32) {
             crate::log("could not create intermediate render targets");
             reset_to_host_defaults(&state.gl, host_fbo, vp, units);
             return false;
@@ -381,7 +382,7 @@ impl GlState {
     /// Make sure the ping-pong pair and every buffer's pair exist at
     /// `w`x`h`. Recreated targets start transparent black. Leaves FBO
     /// bindings changed.
-    unsafe fn ensure_targets(&mut self, w: u32, h: u32, half: bool) -> bool {
+    unsafe fn ensure_targets(&mut self, w: u32, h: u32, half: bool, half_float32: bool) -> bool {
         let full = 2 + 2 * self.buffer_front.len();
         let count = full + if half { 2 } else { 0 };
         if self.targets.len() == count && self.target_size == (w, h) {
@@ -392,16 +393,22 @@ impl GlState {
         let gl = &self.gl;
         for i in 0..count {
             let (tw, th) = if i < full { (w, h) } else { (w.div_ceil(2), h.div_ceil(2)) };
+            // 32-bit float textures can't be filtered on every GPU.
+            let (format, kind, filter) = if i >= full && half_float32 {
+                (glow::RGBA32F, glow::FLOAT, glow::NEAREST)
+            } else {
+                (glow::RGBA16F, glow::HALF_FLOAT, glow::LINEAR)
+            };
             let (Ok(texture), Ok(fbo)) = (gl.create_texture(), gl.create_framebuffer()) else {
                 return false;
             };
             gl.bind_texture(glow::TEXTURE_2D, Some(texture));
             gl.tex_image_2d(
-                glow::TEXTURE_2D, 0, glow::RGBA16F as i32, tw as i32, th as i32, 0,
-                glow::RGBA, glow::HALF_FLOAT, glow::PixelUnpackData::Slice(None),
+                glow::TEXTURE_2D, 0, format as i32, tw as i32, th as i32, 0,
+                glow::RGBA, kind, glow::PixelUnpackData::Slice(None),
             );
-            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MIN_FILTER, glow::LINEAR as i32);
-            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MAG_FILTER, glow::LINEAR as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MIN_FILTER, filter as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MAG_FILTER, filter as i32);
             gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_S, glow::CLAMP_TO_EDGE as i32);
             gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_T, glow::CLAMP_TO_EDGE as i32);
             gl.bind_texture(glow::TEXTURE_2D, None);

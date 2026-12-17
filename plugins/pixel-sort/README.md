@@ -6,10 +6,12 @@ pixels stay put and break each line into separate runs.
 
 Three passes:
 
-1. [`mask.glsl`](src/mask.glsl) marks sortable pixels.
+1. [`mask.glsl`](src/mask.glsl) marks sortable pixels and packs each one's
+   sort key and position into one number.
 2. [`sort.glsl`](src/sort.glsl) runs an odd-even transposition sort,
-   `Iterations` steps in all, four steps per draw.
-3. [`output.glsl`](src/output.glsl) mixes the result with the original.
+   on those numbers, `Iterations` steps in all, eight steps per draw.
+3. [`output.glsl`](src/output.glsl) looks up the sorted pixels' colours and
+   mixes them with the original.
 
 A run of n pixels is fully sorted after n steps. Fewer steps leave the
 streaky, half-sorted look, with streaks up to about `Iterations` pixels long.
@@ -29,6 +31,12 @@ streaky, half-sorted look, with streaks up to about `Iterations` pixels long.
 
 ## Cost
 
-Linear in Iterations. On an RTX 3060 Ti at 1920x1080, about 0.07 ms per
-step: roughly 9 ms at the default 128 steps and 18 ms at 256. For 60 fps at
-1080p, keep Iterations below about 200 (less when other effects run).
+Linear in Iterations and in output pixels. Per frame:
+
+| | 1920x1080, 128 steps | 10664x1408, 128 steps | 10664x1408, 512 steps |
+|---|---|---|---|
+| Apple M1 Max | 3 ms | 17 ms | 65 ms |
+| RTX 3050 Laptop | 4 ms | 21 ms | |
+
+If the frame rate drops, lower Iterations, or use the effect on clips instead
+of a very large composition.
