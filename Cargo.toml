@@ -39,6 +39,7 @@ members = [
     "plugins/thermal",
     "plugins/threshold",
     "plugins/tracking",
+    "plugins/turner",
     "plugins/van-gogh",
     "plugins/x-ray",
     "tools/fx-host",
