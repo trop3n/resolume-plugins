@@ -45,6 +45,7 @@ Intel).
 | [Rothko](plugins/rothko/) | Effect | Repaints the clip as glowing, soft-edged fields of colour stacked on a deep ground |
 | [Klimt](plugins/klimt/) | Effect | Repaints the plain parts of the clip in gold leaf and ornament, keeping its detailed parts painted |
 | [Turner](plugins/turner/) | Effect | Dissolves the clip into swirling, luminous haze around its light, in chrome yellow and umber |
+| [Hokusai](plugins/hokusai/) | Effect | Reprints the clip as a woodblock print: flat Prussian blue and earth colours inside a carved key line, on textured paper |
 
 ## Install
 
