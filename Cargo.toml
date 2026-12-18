@@ -28,6 +28,7 @@ members = [
     "plugins/ripple-prism",
     "plugins/risograph",
     "plugins/rusci-scope",
+    "plugins/seurat",
     "plugins/solarize",
     "plugins/spectral-prism",
     "plugins/teletext",
