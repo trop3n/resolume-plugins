@@ -43,6 +43,7 @@ Intel).
 | [Monet](plugins/monet/) | Effect | Repaints the clip in soft dabs of broken colour, with violet shadows and hazy light |
 | [Rouault](plugins/rouault/) | Effect | Repaints the clip as stained glass: jewel-coloured panes in heavy black lead |
 | [Rothko](plugins/rothko/) | Effect | Repaints the clip as glowing, soft-edged fields of colour stacked on a deep ground |
+| [Klimt](plugins/klimt/) | Effect | Repaints the plain parts of the clip in gold leaf and ornament, keeping its detailed parts painted |
 
 ## Install
 

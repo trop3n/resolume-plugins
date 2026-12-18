@@ -19,6 +19,7 @@ members = [
     "plugins/glass-prism",
     "plugins/glow-prism",
     "plugins/halftone",
+    "plugins/klimt",
     "plugins/monet",
     "plugins/mosaic-tiles",
     "plugins/night-vision",
