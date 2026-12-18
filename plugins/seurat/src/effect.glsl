@@ -1,7 +1,8 @@
 // Seurat: repaints the clip in dots of pure colour that blend at a distance.
 //
-// Passes 0 and 1 blur the clip widely (at half size), pass 2 paints the dots
-// at full size.
+// Passes 0 and 1 blur the clip widely (at half size), pass 2 works out each
+// dot's colour before it's split and stores it, pass 3 paints the dots at full
+// size.
 
 #define TAPS 6
 
@@ -32,11 +33,24 @@ vec3 blur(vec2 dir) {
     return sum / norm;
 }
 
-// ── Pass 2: dots ──
+// ── Passes 2 and 3: dots ──
 struct Paint {
     vec3 rgb;     // colour so far, front to back
     float left;   // how much of what's behind still shows
 };
+
+// (paletteShift is below; GLSL needs it declared first.)
+vec3 paletteShift(vec3 c);
+
+// Pass 2: the colour a dot centred here starts from (rgb), and how much the
+// clip differs from its surroundings, which says where it has detail (a).
+vec4 dotColour() {
+    float cell = dotSize * sizeScale() / 1.15;
+    vec3 c = clipSoft(uv, 0.2 * cell);
+    vec3 away = c - IMG_PASS(uv).rgb;
+    // Either side of an edge is pushed toward the opposite of the other.
+    return vec4(paletteShift(clamp(c + contrast * away, 0.0, 1.0)), dot(abs(away), vec3(0.5)));
+}
 
 // Shadows toward blue-violet, lights toward warm yellow, and more saturated.
 vec3 paletteShift(vec3 c) {
@@ -90,12 +104,10 @@ void paintLayer(inout Paint paint, vec2 P, float cell, float seed, vec2 turn, bo
         if (cover <= 0.0) continue;
 
         vec2 centreUV = clamp(centre / RENDERSIZE, 0.0, 1.0);
-        vec3 c = clipSoft(centreUV, 0.2 * cell);
-        vec3 away = c - IMG_PASS(centreUV).rgb;
+        vec4 start = texture(dotStart, centreUV);
         // Fine dots only go where the clip has detail.
-        if (fine) cover *= smoothstep(0.0, 0.15, dot(abs(away), vec3(0.5)) - h.x * 0.2 - 0.02);
-        // Either side of an edge is pushed toward the opposite of the other.
-        c = paletteShift(clamp(c + contrast * away, 0.0, 1.0));
+        if (fine) cover *= smoothstep(0.0, 0.15, start.a - h.x * 0.2 - 0.02);
+        vec3 c = start.rgb;
 
         float hue = hash12(id * 1.7 + seed * 7.3 + 5.0) * 6.2832;
         c = pigment(c, hue + TIME * shimmer * (h.x - 0.5), 0.4 + 0.6 * hash12(id + seed * 3.1 + 11.0));
@@ -112,6 +124,8 @@ void main() {
         fragColor = vec4(blur(vec2(1.0, 0.0)), 1.0);
     } else if (PASSINDEX == 1) {
         fragColor = vec4(blur(vec2(0.0, 1.0)), 1.0);
+    } else if (PASSINDEX == 2) {
+        fragColor = dotColour();
     } else {
         vec4 src = IMG_INPUT(uv);
         vec2 P = uv * RENDERSIZE;

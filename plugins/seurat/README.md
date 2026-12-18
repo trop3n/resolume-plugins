@@ -5,8 +5,8 @@ pointillism. Each dot leans toward orange or blue, rose or viridian, or a hue be
 and its neighbours lean the other way, so from a distance they blend back into the
 clip's own colours.
 
-Three passes in [`src/effect.glsl`](src/effect.glsl): a wide blur across and down (at
-half size), then the dots. The blur gives the contrast Seurat painted around edges, and
+Four passes in [`src/effect.glsl`](src/effect.glsl): a wide blur across and down (at
+half size), each dot's starting colour, then the dots. The blur gives the contrast Seurat painted around edges, and
 shows where the clip has detail that needs finer dots. `src/lib.rs` declares the
 parameters. Sizes are in pixels at 1080p and scale with the output.
 
@@ -31,4 +31,4 @@ Per frame at default settings, and with Detail at 0:
 
 | | 1920x1080 | 10664x1408 |
 |---|---|---|
-| Apple M1 Max | 4.4 ms, 2.7 ms | 27.6 ms, 14.0 ms |
+| Apple M1 Max | 3.8 ms, 2.7 ms | 22 ms, 14.0 ms |

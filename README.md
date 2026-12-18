@@ -40,6 +40,7 @@ Intel).
 | [CRT](plugins/crt/) | Effect | Glowing phosphor cells (stripes, dots, dashes, glyphs or RGB triads) on a curved, scan-lined, tearing tube |
 | [Van Gogh](plugins/van-gogh/) | Effect | Repaints the clip in thick brush strokes that follow its shapes and swirl through flat areas |
 | [Seurat](plugins/seurat/) | Effect | Repaints the clip in dots of pure colour that blend back into its colours from a distance |
+| [Monet](plugins/monet/) | Effect | Repaints the clip in soft dabs of broken colour, with violet shadows and hazy light |
 
 ## Install
 
