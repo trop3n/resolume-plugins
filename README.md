@@ -41,6 +41,7 @@ Intel).
 | [Van Gogh](plugins/van-gogh/) | Effect | Repaints the clip in thick brush strokes that follow its shapes and swirl through flat areas |
 | [Seurat](plugins/seurat/) | Effect | Repaints the clip in dots of pure colour that blend back into its colours from a distance |
 | [Monet](plugins/monet/) | Effect | Repaints the clip in soft dabs of broken colour, with violet shadows and hazy light |
+| [Rouault](plugins/rouault/) | Effect | Repaints the clip as stained glass: jewel-coloured panes in heavy black lead |
 
 ## Install
 
