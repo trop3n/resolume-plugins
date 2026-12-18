@@ -27,6 +27,7 @@ members = [
     "plugins/phosphor",
     "plugins/pixel-sort",
     "plugins/posterize",
+    "plugins/rembrandt",
     "plugins/retro-lcd",
     "plugins/ripple-prism",
     "plugins/risograph",
