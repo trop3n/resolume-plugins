@@ -44,6 +44,7 @@ Intel).
 | [Rouault](plugins/rouault/) | Effect | Repaints the clip as stained glass: jewel-coloured panes in heavy black lead |
 | [Rothko](plugins/rothko/) | Effect | Repaints the clip as glowing, soft-edged fields of colour stacked on a deep ground |
 | [Klimt](plugins/klimt/) | Effect | Repaints the plain parts of the clip in gold leaf and ornament, keeping its detailed parts painted |
+| [Turner](plugins/turner/) | Effect | Dissolves the clip into swirling, luminous haze around its light, in chrome yellow and umber |
 
 ## Install
 
