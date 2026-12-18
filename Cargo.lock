@@ -1012,6 +1012,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "mondrian"
+version = "0.1.0"
+dependencies = [
+ "ffgl-fx",
+]
+
+[[package]]
 name = "monet"
 version = "0.1.0"
 dependencies = [

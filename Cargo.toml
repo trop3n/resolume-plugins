@@ -22,6 +22,7 @@ members = [
     "plugins/halftone",
     "plugins/hokusai",
     "plugins/klimt",
+    "plugins/mondrian",
     "plugins/monet",
     "plugins/mosaic-tiles",
     "plugins/night-vision",
