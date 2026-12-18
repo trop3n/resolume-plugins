@@ -3,7 +3,8 @@
 //! back to the clip's colour, so it blends from a distance.
 //!
 //! Passes: a wide blur across and down (at half size), for the contrast
-//! around edges and for finding detail, then paint the dots.
+//! around edges and for finding detail, each dot's starting colour, then
+//! paint the dots.
 
 use ffgl_fx::{Cache, EffectDef, Param, Pass};
 
@@ -32,6 +33,8 @@ pub static EFFECT: EffectDef = EffectDef {
         // The blur is wide and soft, so half size looks the same.
         Pass::new(SHADER).half_res(),
         Pass::new(SHADER).half_res(),
+        // Read by every dot, so it's worked out once per pixel and kept.
+        Pass::new(SHADER).storing("dotStart"),
         Pass::new(SHADER),
     ],
     cache: Cache::new(),
