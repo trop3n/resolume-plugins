@@ -1501,6 +1501,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rothko"
+version = "0.1.0"
+dependencies = [
+ "ffgl-fx",
+]
+
+[[package]]
 name = "rouault"
 version = "0.1.0"
 dependencies = [

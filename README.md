@@ -42,6 +42,7 @@ Intel).
 | [Seurat](plugins/seurat/) | Effect | Repaints the clip in dots of pure colour that blend back into its colours from a distance |
 | [Monet](plugins/monet/) | Effect | Repaints the clip in soft dabs of broken colour, with violet shadows and hazy light |
 | [Rouault](plugins/rouault/) | Effect | Repaints the clip as stained glass: jewel-coloured panes in heavy black lead |
+| [Rothko](plugins/rothko/) | Effect | Repaints the clip as glowing, soft-edged fields of colour stacked on a deep ground |
 
 ## Install
 

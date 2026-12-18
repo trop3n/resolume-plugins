@@ -28,6 +28,7 @@ members = [
     "plugins/retro-lcd",
     "plugins/ripple-prism",
     "plugins/risograph",
+    "plugins/rothko",
     "plugins/rouault",
     "plugins/rusci-scope",
     "plugins/seurat",
