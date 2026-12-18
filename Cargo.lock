@@ -731,6 +731,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hokusai"
+version = "0.1.0"
+dependencies = [
+ "ffgl-fx",
+]
+
+[[package]]
 name = "image"
 version = "0.25.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
