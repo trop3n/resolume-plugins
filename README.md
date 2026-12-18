@@ -47,6 +47,7 @@ Intel).
 | [Turner](plugins/turner/) | Effect | Dissolves the clip into swirling, luminous haze around its light, in chrome yellow and umber |
 | [Hokusai](plugins/hokusai/) | Effect | Reprints the clip as a woodblock print: flat Prussian blue and earth colours inside a carved key line, on textured paper |
 | [Rembrandt](plugins/rembrandt/) | Effect | Repaints the clip in chiaroscuro: warm light pooled on its brightest parts, the rest sunk in brown shadow, with impasto and old varnish |
+| [Cezanne](plugins/cezanne/) | Effect | Builds the clip from patches of parallel strokes in warm lights and cool shadows, with broken blue contours |
 
 ## Install
 
